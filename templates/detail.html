@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Сообщение {{ message.message_id }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ccc; padding: 8px; }
+        th { background: #f0f0f0; }
+        pre { white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+<h1>Сообщение {{ message.message_id }}</h1>
+
+<p><strong>Чат:</strong> {{ message.chat_title or message.chat_id }}</p>
+<p><strong>От:</strong> {{ message.sender_name or message.sender_id }}</p>
+<p><strong>Дата:</strong> {{ message.date }}</p>
+<p><strong>Текст:</strong></p>
+<pre>{{ message.text or "(без текста)" }}</pre>
+
+<p><strong>Медиа:</strong>
+    {% if message.media_path %}
+        <a href="/media/{{ message.chat_id }}/{{ message.message_id }}?token={{ token }}" target="_blank">Скачать</a>
+    {% else %}
+        Нет
+    {% endif %}
+</p>
+
+<p><strong>Google Drive:</strong>
+    {% if message.drive_file_link %}
+        <a href="{{ message.drive_file_link }}" target="_blank">Открыть</a>
+    {% else %}
+        —
+    {% endif %}
+</p>
+
+<h2>История правок</h2>
+{% if edits %}
+    <table>
+        <thead>
+        <tr>
+            <th>#</th>
+            <th>Дата</th>
+            <th>Старый текст</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for edit in edits %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ edit.edit_date }}</td>
+                <td><pre>{{ edit.old_text or "(без текста)" }}</pre></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>Изменений не найдено.</p>
+{% endif %}
+
+</body>
+</html>
